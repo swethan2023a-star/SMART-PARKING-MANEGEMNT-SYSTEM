@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Smart Parking Login</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="garage-bg auth-page">
+  <div class="garage-lights" aria-hidden="true"></div>
+
+  <div class="auth-layout">
+    <figure class="auth-photo">
+      <img src="https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80" alt="Cars parked in a smart basement parking area">
+      <figcaption>Secure Access for SmartPark Operators</figcaption>
+    </figure>
+
+    <div class="login-container auth-card">
+      <p class="eyebrow">SmartPark Access</p>
+      <h2>Smart Parking</h2>
+      <p class="auth-subtitle">Admin portal login</p>
+      <input type="text" id="username" placeholder="Enter Username">
+      <input type="password" id="password" placeholder="Enter Password">
+      <button onclick="login()">Login</button>
+      <p id="error" class="form-msg"></p>
+      <div class="footer">Parking Management System v1.0</div>
+    </div>
+  </div>
+  <script>
+    async function login() {
+      const user = document.getElementById('username').value.trim();
+      const pass = document.getElementById('password').value.trim();
+      const errorMsg = document.getElementById('error');
+      if (!user || !pass) {
+        errorMsg.style.color = 'red';
+        errorMsg.innerText = 'Please fill all fields.';
+        return;
+      }
+      errorMsg.style.color = '#333';
+      errorMsg.innerText = 'Checking credentials...';
+      try {
+        const response = await fetch('http://localhost:5000/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: user, password: pass })
+        });
+        const data = await response.json();
+        if (response.ok) {
+          localStorage.setItem('user', user);
+          localStorage.setItem('isLoggedIn', 'true');
+          errorMsg.style.color = 'green';
+          errorMsg.innerText = 'Login successful. Redirecting...';
+          setTimeout(() => { window.location.href = 'index.html'; }, 1000);
+        } else {
+          errorMsg.style.color = 'red';
+          errorMsg.innerText = data.message || 'Invalid credentials.';
+        }
+      } catch (err) {
+        errorMsg.style.color = 'red';
+        errorMsg.innerText = 'Server unavailable. Start backend and try again.';
+      }
+    }
+
+    document.addEventListener('keypress', function (e) {
+      if (e.key === 'Enter') {
+        login();
+      }
+    });
+  </script>
+</body>
+</html>
